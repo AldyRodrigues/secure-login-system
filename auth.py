@@ -4,16 +4,23 @@ def generate_hash(password, salt):
     return hashlib.pbkdf2_hmac('sha256', password.encode(),salt,100000)
 
 def register():
-    user=input("Register your username:\n")
-    password=input('Enter the password you want to register:\n')
-    salt=os.urandom(16)
-    hash_password = generate_hash(password, salt).hex()
-    Users[user]=[salt.hex(), hash_password ]
-    with open('users.txt','a', encoding='utf-8') as file:
-        file.write(f'{user};{salt.hex()};{hash_password}\n')
+    user=input("Register your username:\n").lower()
+    if user in Users:
+        print('This user already exists')
+    else:
+        password=input('Enter the password you want to register:\n')
+        if password == '':
+            print('Please, enter a valid password')
+            return
+        salt=os.urandom(16)
+        hash_password = generate_hash(password, salt).hex()
+        Users[user]=[salt.hex(), hash_password ]
+        with open('users.txt','a', encoding='utf-8') as file:
+            file.write(f'{user};{salt.hex()};{hash_password}\n')
+        print('User registered successfully')
 
 def login():
-    name=input('Insert your username:\n')
+    name=input('Insert your username:\n').lower
     key=input('Insert your password:\n')
     if name in Users:
         data = Users[name]
@@ -26,7 +33,7 @@ def login():
         else:
             print('Incorrect password')
     else:
-        print('Please register first')
+        print('Incorrect username or password')
 
 Users={}
 
